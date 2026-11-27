@@ -1,0 +1,26 @@
+FROM python:3.14.6-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+
+# تثبيت حزم نظام خفيفة ومفيدة لتشغيل حزم Python وعمليات الفحص
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# تثبيت متطلبات بايثون
+COPY requirements.txt .
+RUN pip install --upgrade pip && pip install -r requirements.txt
+
+# نسخ كود المشروع
+COPY . .
+
+# إنشاء مجلد مخصص لبيانات SQLite والملفات الثابتة
+RUN mkdir -p /app/data /app/staticfiles
+
+EXPOSE 8000
